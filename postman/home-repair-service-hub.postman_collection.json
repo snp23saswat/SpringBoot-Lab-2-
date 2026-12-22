@@ -1,0 +1,232 @@
+{
+  "info": {
+    "name": "Home Repair Service Hub",
+    "description": "End-to-end API demo for Home Repair Service Hub (Customer, Providers, Quotes, Concurrent Booking Protection, Job Tracking, Notifications).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "customerToken", "value": "" },
+    { "key": "provider1Token", "value": "" },
+    { "key": "provider2Token", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "quote1Id", "value": "" },
+    { "key": "quote2Id", "value": "" },
+    { "key": "bookingId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Register Customer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('customerToken', json.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alice Homeowner\",\n  \"email\": \"alice@example.com\",\n  \"password\": \"secret123\",\n  \"role\": \"CUSTOMER\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "2. Auth - Register Provider 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('provider1Token', json.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Bob Plumbing\",\n  \"email\": \"bob@example.com\",\n  \"password\": \"secret123\",\n  \"role\": \"PROVIDER\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "3. Auth - Register Provider 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('provider2Token', json.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Carol Pipeworks\",\n  \"email\": \"carol@example.com\",\n  \"password\": \"secret123\",\n  \"role\": \"PROVIDER\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "4. Customer - Create Plumbing Request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('requestId', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Leaking kitchen sink\",\n  \"description\": \"Water dripping from the P-trap under the kitchen sink\",\n  \"category\": \"plumbing\",\n  \"area\": \"Indiranagar\",\n  \"exactAddress\": \"42 12th Main Rd, Indiranagar\",\n  \"preferredDate\": \"2026-12-28\",\n  \"photoUrl\": \"https://example.com/sink-leak.jpg\"\n}"
+        },
+        "url": "{{baseUrl}}/api/requests"
+      }
+    },
+    {
+      "name": "5. Provider 1 - Filter Open Requests",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{provider1Token}}" }],
+        "url": "{{baseUrl}}/api/requests?category=plumbing&area=Indiranagar"
+      }
+    },
+    {
+      "name": "6. Provider 1 - Submit Quote",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('quote1Id', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{provider1Token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 120.00,\n  \"proposedDate\": \"2026-12-28\",\n  \"notes\": \"Includes new P-trap gasket\"\n}"
+        },
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/quotes"
+      }
+    },
+    {
+      "name": "7. Provider 2 - Submit Quote",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('quote2Id', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{provider2Token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 145.00,\n  \"proposedDate\": \"2026-12-29\",\n  \"notes\": \"Full drain assembly check\"\n}"
+        },
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/quotes"
+      }
+    },
+    {
+      "name": "8. Customer - Compare Quotes",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/api/requests/{{requestId}}/quotes"
+      }
+    },
+    {
+      "name": "9. Customer - Accept Quote 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('bookingId', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/api/quotes/{{quote1Id}}/accept"
+      }
+    },
+    {
+      "name": "10. Provider 1 - Start Booking",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{provider1Token}}" }],
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}/start"
+      }
+    },
+    {
+      "name": "11. Provider 1 - Complete Booking",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{provider1Token}}" }],
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}/complete"
+      }
+    },
+    {
+      "name": "12. Customer - Check Notifications",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": "{{baseUrl}}/api/notifications"
+      }
+    }
+  ]
+}
